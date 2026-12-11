@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import cors from "cors";
 import express from "express";
 import morgan from "morgan";
@@ -54,6 +57,19 @@ export function createApp() {
   app.use("/api/budgets", budgetRoutes);
   app.use("/api/goals", savingsGoalRoutes);
   app.use("/api/dashboard", dashboardRoutes);
+
+  const __dirname = path.dirname(fileURLToPath(import.meta.url));
+  const clientDistPath = path.resolve(__dirname, "../../client/dist");
+  if (
+    process.env.NODE_ENV === "production" &&
+    fs.existsSync(path.join(clientDistPath, "index.html"))
+  ) {
+    app.use(express.static(clientDistPath));
+    app.get("*", (req, res, next) => {
+      if (req.path.startsWith("/api")) return next();
+      res.sendFile(path.join(clientDistPath, "index.html"));
+    });
+  }
 
   app.use(notFoundHandler);
   app.use(errorHandler);

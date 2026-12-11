@@ -1,11 +1,10 @@
 services:
   - type: web
-    name: fintrack-api
+    name: fintrack
     runtime: node
-    rootDir: server
     plan: free
-    buildCommand: npm install
-    startCommand: npm start
+    buildCommand: npm run install:all && npm run build
+    startCommand: npm start --prefix server
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
@@ -16,5 +15,3 @@ services:
         generateValue: true
       - key: JWT_EXPIRES_IN
         value: 7d
-      - key: CLIENT_URL
-        sync: false
