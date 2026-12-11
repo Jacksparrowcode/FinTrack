@@ -1,4 +1,10 @@
-const API_BASE = import.meta.env.VITE_API_URL || "/api";
+function resolveApiBase() {
+  const raw = (import.meta.env.VITE_API_URL || "/api").trim().replace(/\/+$/, "");
+  if (raw.startsWith("/") || raw.endsWith("/api")) return raw;
+  return `${raw}/api`;
+}
+
+const API_BASE = resolveApiBase();
 
 const TOKEN_KEY = "fintrack_token";
 
@@ -40,6 +46,7 @@ export const api = {
     request("/auth/register", { method: "POST", body: JSON.stringify(payload) }),
   login: (payload) =>
     request("/auth/login", { method: "POST", body: JSON.stringify(payload) }),
+  demoLogin: () => request("/auth/demo", { method: "POST" }),
   getProfile: () => request("/auth/profile"),
   updateProfile: (payload) =>
     request("/auth/profile", { method: "PUT", body: JSON.stringify(payload) }),

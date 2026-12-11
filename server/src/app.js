@@ -11,10 +11,22 @@ import transactionRoutes from "./routes/transactionRoutes.js";
 
 export function createApp() {
   const app = express();
+  const allowedOrigins = (process.env.CLIENT_URL || "")
+    .split(",")
+    .map((url) => url.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
 
   app.use(
     cors({
-      origin: process.env.CLIENT_URL || "*",
+      origin: allowedOrigins.length
+        ? (origin, callback) => {
+            if (!origin || allowedOrigins.includes(origin.replace(/\/+$/, ""))) {
+              callback(null, true);
+            } else {
+              callback(new Error("CORS origin not allowed"));
+            }
+          }
+        : "*",
       credentials: true,
     })
   );

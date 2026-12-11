@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
+import { ensureDemoAccount } from "../seed/seedHelper.js";
 import { isValidEmail, parseNonNegativeNumber } from "../utils/validate.js";
 
 function signToken(userId) {
@@ -75,6 +76,16 @@ export async function login(req, res, next) {
       return res.status(401).json({ message: "Invalid email or password" });
     }
 
+    const token = signToken(user._id);
+    res.json({ token, user: serializeUser(user) });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function demoLogin(_req, res, next) {
+  try {
+    const user = await ensureDemoAccount();
     const token = signToken(user._id);
     res.json({ token, user: serializeUser(user) });
   } catch (err) {

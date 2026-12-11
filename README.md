@@ -103,6 +103,7 @@ npm run build
 | `GET` | `/api/meta` | Supported types, categories, payment methods | Public |
 | `POST` | `/api/auth/register` | Register a new user | Public |
 | `POST` | `/api/auth/login` | Authenticate user and issue JWT | Public |
+| `POST` | `/api/auth/demo` | Auto-seed (if needed) & sign in as demo user | Public |
 | `GET` | `/api/auth/profile` | Fetch current user profile | Bearer JWT |
 | `PUT` | `/api/auth/profile` | Update currency or savings target | Bearer JWT |
 | `GET` | `/api/dashboard/overview` | Consolidated KPIs, trends, budgets, insights | Bearer JWT |
@@ -117,3 +118,16 @@ npm run build
 | `POST` | `/api/goals` | Create a savings goal | Bearer JWT |
 | `PUT` | `/api/goals/:id` | Update savings goal progress | Bearer JWT |
 | `DELETE` | `/api/goals/:id` | Delete a savings goal | Bearer JWT |
+
+## Free Cloud Deployment (MongoDB Atlas + Render + Vercel)
+
+1. **Database — MongoDB Atlas (Free M0)**:
+   - Create a free cluster on [MongoDB Atlas](https://www.mongodb.com/atlas), add a database user, allow Network Access (`0.0.0.0/0`), and copy the connection string (`MONGO_URI`).
+2. **Backend — Render (Web Service)**:
+   - Connect this repository on [Render](https://render.com) (uses `render.yaml` automatically, or set **Root Directory** = `server`, **Build Command** = `npm install`, **Start Command** = `npm start`).
+   - Add environment variables: `MONGO_URI`, `JWT_SECRET`, `CLIENT_URL` (your Vercel frontend URL).
+3. **Frontend — Vercel**:
+   - Import this repository on [Vercel](https://vercel.com), set **Root Directory** = `client` (Framework: `Vite`).
+   - Add environment variable: `VITE_API_URL=https://<your-render-service>.onrender.com/api`.
+   - Deploy and update `CLIENT_URL` on Render to match your live Vercel domain.
+

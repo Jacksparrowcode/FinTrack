@@ -3,7 +3,7 @@ import { Wallet } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
 
 export default function AuthPage() {
-  const { login, register } = useAuth();
+  const { login, register, demoLogin } = useAuth();
   const [mode, setMode] = useState("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -29,10 +29,16 @@ export default function AuthPage() {
     }
   }
 
-  function fillDemo() {
-    setMode("login");
-    setEmail("demo@fintrack.app");
-    setPassword("Demo@1234");
+  async function handleDemoLogin() {
+    setError("");
+    setSubmitting(true);
+    try {
+      await demoLogin();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -147,8 +153,13 @@ export default function AuthPage() {
         </form>
 
         <div style={{ marginTop: 16, textAlign: "center" }}>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={fillDemo}>
-            Use Seeded Demo Credentials
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            disabled={submitting}
+            onClick={handleDemoLogin}
+          >
+            Try Live Demo Account
           </button>
         </div>
       </div>
